@@ -36,4 +36,3 @@ Frontend runs at: `http://localhost:4200`
 - Check Balance
 - Transfer (from -> to using account number)
 
-> Note: Password is stored as plain text because you asked to keep it simple.
