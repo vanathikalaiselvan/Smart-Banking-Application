@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../services/api.service';
@@ -14,31 +14,32 @@ import { Router } from '@angular/router';
 
     <div class="form">
       <label>Account Number</label>
-      <input [(ngModel)]="accountNumber" placeholder="Enter account number" />
 
-      <label>Amount to Withdraw</label>
+      <select [(ngModel)]="accountNumber" class="select">
+        <option value="" disabled>Select account number</option>
+        <option *ngFor="let acc of accounts" [value]="acc">{{ acc }}</option>
+      </select>
+
+      <label>Amount</label>
       <input [(ngModel)]="amount" type="number" placeholder="Enter amount" />
 
-      <button class="btn" (click)="submit()">Withdraw</button>
+      <button class="btn" (click)="submit()" [disabled]="!accountNumber">Withdraw</button>
 
       <p class="msg" [class.ok]="ok" [class.bad]="!ok" *ngIf="message">{{message}}</p>
-      <p class="small" *ngIf="balance !== null">Current Balance: <b>{{balance}}</b></p>
     </div>
   </div>
   `,
   styles: [`
 .card {
-  background: rgba(0, 0, 0, 0);   /* transparent */
+  background: rgba(0, 0, 0, 0);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-
   border-radius: 20px;
   padding: 30px;
-
   border: 1px solid rgba(255, 255, 255, 0.25);
   box-shadow: 0 20px 40px rgba(0,0,0,0.35);
 }
-    .form { display:grid; gap:10px; max-width:460px; }
+.form { display:grid; gap:10px; max-width:460px; }
 input {
   background: rgba(255,255,255,0.85);
   border-radius: 12px;
@@ -46,31 +47,58 @@ input {
   padding: 12px;
   outline: none;
 }
-    .btn { background:#111827; color:#fff; border:0; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:900; width: fit-content; }
-    .msg { margin:6px 0 0; padding:10px 12px; border-radius:12px; }
-    .ok { background:#dcfce7; color:#166534; }
-    .bad { background:#fee2e2; color:#991b1b; }
-    .small { opacity:.85; margin-top:4px; }
+.select {
+  background: rgba(255,255,255,0.92);
+  border-radius: 12px;
+  border: none;
+  padding: 12px;
+  outline: none;
+  color: #111;
+  width: 100%;
+}
+.select option { color:#111; background:#fff; }
+
+.btn { background:#111827; color:#fff; border:0; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:900; width: fit-content; }
+.btn:disabled { opacity:.6; cursor:not-allowed; }
+.msg { margin:6px 0 0; padding:10px 12px; border-radius:12px; }
+.ok { background:#dcfce7; color:#166534; }
+.bad { background:#fee2e2; color:#991b1b; }
   `]
 })
-export class WithdrawComponent {
+export class WithdrawComponent implements OnInit {
   accountNumber = '';
-  amount: any = '';
+  amount: any = 0;
+
+  accounts: string[] = [];
+
   message = '';
   ok = false;
-  balance: any = null;
 
   constructor(private api: ApiService, private auth: AuthService, private router: Router) {
     if (!auth.isLoggedIn()) this.router.navigateByUrl('/login');
   }
 
+  ngOnInit() {
+    const username = this.auth.getUsername();
+    this.api.accountsByUser(username).subscribe({
+      next: (res: any) => {
+        this.accounts = Array.isArray(res) ? res : (res?.accounts || []);
+      },
+      error: () => this.accounts = []
+    });
+  }
+
   submit() {
-    this.balance = null;
-    this.api.withdraw({ accountNumber: this.accountNumber, amount: Number(this.amount) }).subscribe({
+    this.message = '';
+    const body = {
+      accountNumber: this.accountNumber,
+      amount: Number(this.amount || 0)
+    };
+
+    this.api.withdraw(body).subscribe({
       next: (res: any) => {
         this.ok = !!res.ok;
         this.message = res.message || 'Done';
-        this.balance = res.balance ?? null;
       },
       error: (err) => {
         this.ok = false;

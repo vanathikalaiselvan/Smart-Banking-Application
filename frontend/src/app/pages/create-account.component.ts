@@ -17,7 +17,7 @@ import { Router } from '@angular/router';
       <input [(ngModel)]="holderName" placeholder="Enter holder name" />
 
       <label>Account Number</label>
-      <input [(ngModel)]="accountNumber" placeholder="Eg: 100200300" />
+      <input [(ngModel)]="accountNumber" placeholder="Auto-generated" readonly />
 
       <label>Initial Deposit Amount</label>
       <input [(ngModel)]="initialDeposit" type="number" placeholder="0" />
@@ -42,12 +42,12 @@ import { Router } from '@angular/router';
 }
     .form { display:grid; gap:10px; max-width:460px; }
     input {
-  background: rgba(255,255,255,0.85);
-  border-radius: 12px;
-  border: none;
-  padding: 12px;
-  outline: none;
-}
+      background: rgba(255,255,255,0.85);
+      border-radius: 12px;
+      border: none;
+      padding: 12px;
+      outline: none;
+    }
 
     .btn { background:#111827; color:#fff; border:0; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:900; width: fit-content; }
     .msg { margin:6px 0 0; padding:10px 12px; border-radius:12px; }
@@ -65,6 +65,14 @@ export class CreateAccountComponent {
 
   constructor(private api: ApiService, private auth: AuthService, private router: Router) {
     if (!auth.isLoggedIn()) this.router.navigateByUrl('/login');
+
+    // ✅ auto-generate when page opens
+    this.accountNumber = this.generateAccountNumber();
+  }
+
+  // ✅ always returns 10-digit number
+  private generateAccountNumber(): string {
+    return Math.floor(1000000000 + Math.random() * 9000000000).toString();
   }
 
   submit() {
@@ -80,6 +88,13 @@ export class CreateAccountComponent {
       next: (res: any) => {
         this.ok = !!res.ok;
         this.message = res.message || 'Done';
+
+        // ✅ if success, generate next new number
+        if (this.ok) {
+          this.holderName = '';
+          this.initialDeposit = 0;
+          this.accountNumber = this.generateAccountNumber();
+        }
       },
       error: (err) => {
         this.ok = false;

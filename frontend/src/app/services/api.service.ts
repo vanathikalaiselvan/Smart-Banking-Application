@@ -10,7 +10,6 @@ export class ApiService {
   register(data: any) { return this.http.post(`${this.baseUrl}/auth/register`, data); }
   login(data: any) { return this.http.post(`${this.baseUrl}/auth/login`, data); }
   profile(username: string) { return this.http.get(`${this.baseUrl}/auth/profile/${username}`); }
-
   createAccount(data: any) { return this.http.post(`${this.baseUrl}/accounts/create`, data); }
   deposit(data: any) { return this.http.post(`${this.baseUrl}/accounts/deposit`, data); }
   withdraw(data: any) { return this.http.post(`${this.baseUrl}/accounts/withdraw`, data); }

@@ -1,6 +1,8 @@
 package com.example.banking.controller;
 
 import com.example.banking.dto.AmountRequest;
+import com.example.banking.repository.BankAccountRepository;
+import java.util.List;
 import com.example.banking.dto.CreateAccountRequest;
 import com.example.banking.dto.TransferRequest;
 import com.example.banking.service.BankService;
@@ -78,6 +80,11 @@ public class AccountController {
         long count = accountRepo.countByUsername(username);
         return Map.of("count", count);
     }
+    @GetMapping("/user/{username}")
+    public List<String> accountsByUser(@PathVariable String username) {
+        return accountRepo.findAccountNumbersByUsername(username);
+    }
+
 
 
 
